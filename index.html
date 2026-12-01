@@ -18,11 +18,12 @@
         <form class="access-form" id="access-form" hidden>
           <label for="access-code">Adgangskode</label>
           <div class="access-controls">
-            <input id="access-code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="access-error">
+            <input id="access-code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="access-hint access-error">
             <button class="button button--dark" type="submit">Gå til siden</button>
           </div>
           <p class="access-error" id="access-error" role="status"></p>
         </form>
+        <p id="access-hint">Koden er: <strong>ekek</strong></p>
         <noscript><p>Du skal aktivere JavaScript for at åbne siden.</p></noscript>
       </div>
     </main>

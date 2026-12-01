@@ -125,7 +125,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 
 .access-content > p { margin-top: 20px; }
 .access-form { margin-top: 32px; }
-.access-form label { display: block; margin-bottom: 8px; font-weight: 700; }
+.access-form label { display: block; margin-bottom: 16px; font-weight: 700; }
 
 .access-controls {
   display: grid;
