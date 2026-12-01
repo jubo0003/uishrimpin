@@ -1,0 +1,139 @@
+const menuButton = document.querySelector('.menu-toggle');
+const menu = document.querySelector('#menu');
+const menuCloseButton = menu.querySelector('.menu-close');
+const menuScroll = menu.querySelector('.menu-scroll');
+
+menuButton.addEventListener('click', () => {
+  menu.showModal();
+  menuScroll.scrollTop = 0;
+  menuButton.setAttribute('aria-expanded', 'true');
+});
+
+menuCloseButton.addEventListener('click', () => menu.close());
+menu.addEventListener('close', () => menuButton.setAttribute('aria-expanded', 'false'));
+
+menu.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  menu.close();
+
+  const href = link.getAttribute('href');
+  if (!href.startsWith('#')) return;
+
+  const section = document.getElementById(href.slice(1));
+  section.setAttribute('tabindex', '-1');
+  section.focus({ preventScroll: true });
+});
+
+const heroMedia = document.querySelector('.hero-media');
+const heroMotionControl = document.querySelector('.hero-motion-control');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const heroSources = [
+  'assets/hero-02.webp',
+  'assets/hero-03.webp',
+  'assets/hero-04.webp',
+  'assets/hero-05.webp',
+  'assets/hero-06.webp',
+  'assets/hero-07.webp',
+  'assets/hero-08.webp',
+  'assets/hero-09.webp',
+];
+const heroFrames = [heroMedia.querySelector('img')];
+const heroFrameDuration = 400;
+let activeHeroFrame = 0;
+let heroPlaybackTimer;
+let heroFramesReady;
+
+async function loadHeroFrames() {
+  await heroFrames[0].decode().catch(() => {});
+
+  const images = await Promise.all(heroSources.map(async (source) => {
+    const image = document.createElement('img');
+    image.className = 'hero-art';
+    image.alt = '';
+    image.hidden = true;
+    image.src = source;
+    return image.decode().then(() => image, () => null);
+  }));
+
+  const readyFrames = images.filter(Boolean);
+  heroMedia.append(...readyFrames);
+  heroFrames.push(...readyFrames);
+}
+
+function advanceHeroFrame() {
+  heroFrames[activeHeroFrame].hidden = true;
+  activeHeroFrame = (activeHeroFrame + 1) % heroFrames.length;
+  heroFrames[activeHeroFrame].hidden = false;
+}
+
+function setHeroPlayback(playing) {
+  clearInterval(heroPlaybackTimer);
+  heroPlaybackTimer = playing ? setInterval(advanceHeroFrame, heroFrameDuration) : undefined;
+  heroMotionControl.classList.toggle('is-playing', playing);
+  heroMotionControl.setAttribute('aria-label', playing ? 'Sæt billedskift på pause' : 'Afspil billedskift');
+}
+
+async function syncHeroMotion() {
+  if (reducedMotion.matches) {
+    setHeroPlayback(false);
+    heroMotionControl.hidden = true;
+    return;
+  }
+
+  heroFramesReady ??= loadHeroFrames();
+  await heroFramesReady;
+  if (reducedMotion.matches || heroFrames.length < 2 || !heroMotionControl.hidden) return;
+
+  heroMotionControl.hidden = false;
+  setHeroPlayback(true);
+}
+
+heroMotionControl.addEventListener('click', () => setHeroPlayback(heroPlaybackTimer === undefined));
+reducedMotion.addEventListener('change', syncHeroMotion);
+syncHeroMotion();
+
+const courseStage = document.querySelector('.course-card-stage');
+let courseAnimationFrame;
+
+function updateCourseCards() {
+  if (reducedMotion.matches) return;
+
+  const viewportHeight = window.innerHeight;
+  const start = viewportHeight * 0.98;
+  const end = viewportHeight * 0.08;
+  const top = courseStage.getBoundingClientRect().top;
+  const progress = Math.min(1, Math.max(0, (start - top) / (start - end)));
+  const easedProgress = progress * progress * (3 - 2 * progress);
+  courseStage.style.setProperty('--course-progress', easedProgress);
+}
+
+function scheduleCourseAnimation() {
+  if (reducedMotion.matches || courseAnimationFrame !== undefined) return;
+
+  courseAnimationFrame = requestAnimationFrame(() => {
+    courseAnimationFrame = undefined;
+    updateCourseCards();
+  });
+}
+
+function syncCourseMotion() {
+  courseStage.toggleAttribute('data-scroll-motion', !reducedMotion.matches);
+  updateCourseCards();
+}
+
+window.addEventListener('scroll', scheduleCourseAnimation, { passive: true });
+window.addEventListener('resize', scheduleCourseAnimation);
+window.addEventListener('pageshow', scheduleCourseAnimation);
+reducedMotion.addEventListener('change', syncCourseMotion);
+document.fonts.ready.then(scheduleCourseAnimation);
+syncCourseMotion();
+
+const newsletterForm = document.querySelector('#newsletter-form');
+const newsletterStatus = document.querySelector('#newsletter-status');
+
+newsletterForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  newsletterStatus.textContent = 'Tilmelding er ikke tilgængelig endnu.';
+});
