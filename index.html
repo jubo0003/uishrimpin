@@ -120,7 +120,12 @@
           <p>X-felt har sin egen kunstneriske profil og kan du se dig selv og dit kunstneriske projekt i den profil, er du velkommen til at søge om et ophold på Akademiet.</p>
           <a class="button" href="https://akademiet.dk/home/om-akademiet/x-felt/">Se kurserne</a>
         </div>
-        <img class="xfelt-art" src="assets/x-felt-art.webp" alt="" width="770" height="426" loading="lazy">
+        <div class="xfelt-art">
+          <img class="xfelt-slide is-current" src="assets/x-felt-art.webp" alt="" width="770" height="426" loading="lazy">
+          <img class="xfelt-slide" src="assets/x-felt-slide-02.webp" alt="" width="770" height="426" loading="lazy">
+          <img class="xfelt-slide" src="assets/x-felt-slide-03.webp" alt="" width="771" height="426" loading="lazy">
+          <button class="button button--dark xfelt-playback" type="button" aria-label="Sæt billedvisningen på pause" hidden>Pause</button>
+        </div>
       </section>
 
       <section class="teachers" id="underviserne" aria-labelledby="teachers-title">
@@ -187,7 +192,9 @@
           <form class="newsletter-form" id="newsletter-form" method="post">
             <div class="newsletter-field">
               <label for="newsletter-email">E-mail*</label>
-              <input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="din@email.dk" required>
+              <div class="newsletter-input">
+                <input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="din@email.dk" required>
+              </div>
             </div>
             <button class="button button--dark" type="submit">Tilmeld</button>
             <p class="newsletter-status" id="newsletter-status" role="status"></p>

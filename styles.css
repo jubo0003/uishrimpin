@@ -419,10 +419,48 @@ html:has(.menu[open]) { overflow: hidden; }
 .xfelt-copy .button { margin-top: 48px; }
 
 .xfelt-art {
+  position: relative;
+  isolation: isolate;
   width: 100%;
-  height: auto;
   aspect-ratio: 770 / 426;
+  overflow: hidden;
   border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.xfelt-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  opacity: 0;
+}
+
+.xfelt-slide:is(.is-current, .is-outgoing) { opacity: 1; }
+.xfelt-slide.is-current { z-index: 1; }
+
+.xfelt-playback {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+@media (width > 1440px) {
+  .xfelt-art { border-radius: var(--radius); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xfelt-slide.is-current { transition: opacity var(--xfelt-dissolve, 0ms) ease-in-out; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xfelt-playback[data-playing] { opacity: 0; }
+  .xfelt-art:hover .xfelt-playback, .xfelt-playback:focus-visible { opacity: 1; }
 }
 
 .teachers {
@@ -549,7 +587,21 @@ html:has(.menu[open]) { overflow: hidden; }
 .newsletter-field { display: grid; gap: 4px; }
 .newsletter-field label { font: 600 20px / 1.2 var(--nav-font); }
 
+.newsletter-input { position: relative; }
+
+.newsletter-input:has(input:focus-visible)::after {
+  position: absolute;
+  inset: -8px;
+  border: 3px solid currentColor;
+  border-radius: var(--radius);
+  pointer-events: none;
+  content: '';
+}
+
+.newsletter-input:has(input:focus-visible) input { outline: none; }
+
 .newsletter-field input {
+  display: block;
   width: 100%;
   padding: 5px 0 6px;
   border: 0;

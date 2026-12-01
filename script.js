@@ -130,6 +130,61 @@ reducedMotion.addEventListener('change', syncCourseMotion);
 document.fonts.ready.then(scheduleCourseAnimation);
 syncCourseMotion();
 
+const xfeltSlideshow = document.querySelector('.xfelt-art');
+const xfeltSlides = [...xfeltSlideshow.querySelectorAll('.xfelt-slide')];
+const xfeltPlayback = xfeltSlideshow.querySelector('.xfelt-playback');
+const xfeltHold = 1000;
+const xfeltDissolve = 900;
+let xfeltSlide = xfeltSlides[0];
+let xfeltReadySlides = [];
+let xfeltLoading;
+let xfeltInView = false;
+let xfeltPaused = false;
+let xfeltTimer;
+
+xfeltSlideshow.style.setProperty('--xfelt-dissolve', `${xfeltDissolve}ms`);
+
+function scheduleXfeltSlide(delay = xfeltHold) {
+  clearTimeout(xfeltTimer);
+  if (!xfeltInView || xfeltPaused || reducedMotion.matches || xfeltReadySlides.length < 2) return;
+
+  xfeltTimer = setTimeout(() => {
+    const nextIndex = (xfeltReadySlides.indexOf(xfeltSlide) + 1) % xfeltReadySlides.length;
+    const nextSlide = xfeltReadySlides[nextIndex];
+    for (const slide of xfeltReadySlides) {
+      slide.classList.toggle('is-outgoing', slide === xfeltSlide);
+    }
+    xfeltSlide.classList.remove('is-current');
+    nextSlide.classList.add('is-current');
+    xfeltSlide = nextSlide;
+    scheduleXfeltSlide(xfeltDissolve + xfeltHold);
+  }, delay);
+}
+
+function syncXfeltPlayback() {
+  xfeltPlayback.hidden = reducedMotion.matches || xfeltReadySlides.length < 2;
+  xfeltPlayback.toggleAttribute('data-playing', !xfeltPaused);
+  xfeltPlayback.textContent = xfeltPaused ? 'Afspil' : 'Pause';
+  xfeltPlayback.setAttribute('aria-label', xfeltPaused ? 'Afspil billedvisningen' : 'Sæt billedvisningen på pause');
+  scheduleXfeltSlide();
+}
+
+const xfeltObserver = new IntersectionObserver(async ([entry]) => {
+  xfeltInView = entry.intersectionRatio >= 0.2;
+  if (xfeltInView) {
+    xfeltLoading ??= Promise.all(xfeltSlides.map(slide => slide.decode().then(() => slide, () => null)));
+    xfeltReadySlides = (await xfeltLoading).filter(Boolean);
+  }
+  syncXfeltPlayback();
+}, { threshold: 0.2 });
+
+xfeltObserver.observe(xfeltSlideshow);
+xfeltPlayback.addEventListener('click', () => {
+  xfeltPaused = !xfeltPaused;
+  syncXfeltPlayback();
+});
+reducedMotion.addEventListener('change', syncXfeltPlayback);
+
 const newsletterForm = document.querySelector('#newsletter-form');
 const newsletterStatus = document.querySelector('#newsletter-status');
 
