@@ -2,6 +2,21 @@ const menuButton = document.querySelector('.menu-toggle');
 const menu = document.querySelector('#menu');
 const menuCloseButton = menu.querySelector('.menu-close');
 const menuScroll = menu.querySelector('.menu-scroll');
+let menuClosing = false;
+
+async function closeMenu() {
+  if (!menu.open || menuClosing) return;
+  menuClosing = true;
+
+  const animations = menu.getAnimations().filter(animation => animation.currentTime > 0);
+  await Promise.allSettled(animations.map(animation => {
+    animation.reverse();
+    return animation.finished;
+  }));
+
+  menu.close();
+  menuClosing = false;
+}
 
 menuButton.addEventListener('click', () => {
   menu.showModal();
@@ -9,21 +24,33 @@ menuButton.addEventListener('click', () => {
   menuButton.setAttribute('aria-expanded', 'true');
 });
 
-menuCloseButton.addEventListener('click', () => menu.close());
+menuCloseButton.addEventListener('click', closeMenu);
+menu.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeMenu();
+});
 menu.addEventListener('close', () => menuButton.setAttribute('aria-expanded', 'false'));
 
-menu.addEventListener('click', (event) => {
+menu.addEventListener('click', async (event) => {
   const link = event.target.closest('a');
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-  menu.close();
+  if (!menu.open || !link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (menuClosing) {
+    event.preventDefault();
+    return;
+  }
 
   const href = link.getAttribute('href');
-  if (!href.startsWith('#')) return;
+  if (!href.startsWith('#')) {
+    menu.close();
+    return;
+  }
 
+  event.preventDefault();
+  await closeMenu();
   const section = document.getElementById(href.slice(1));
   section.setAttribute('tabindex', '-1');
   section.focus({ preventScroll: true });
+  link.click();
 });
 
 const heroMedia = document.querySelector('.hero-media');

@@ -202,13 +202,23 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-close { min-height: 44px; }
 
 .menu-scroll {
+  --menu-link-offset: 20px;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-block: calc(24px + var(--menu-link-offset)) 24px;
+}
+
+.menu-scroll::after {
+  /* Balance the header height while leaving room for the links on short screens. */
+  flex: 0 1 calc(clamp(72px, 16dvh, 128px) - var(--menu-link-offset));
+  content: '';
 }
 
 .menu-navigation {
-  padding-block: clamp(24px, calc(100dvh - 620px), 134px) 40px;
-  padding-inline-start: clamp(0px, calc(6vw - 26px), 60px);
+  flex: none;
+  margin-block: auto;
   text-transform: uppercase;
 }
 
@@ -243,16 +253,103 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-navigation a:focus-visible { color: var(--paper); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .menu[open] { animation: menu-open 300ms ease-out both; }
+  .menu[open] { animation: menu-open 360ms ease-out both; }
 
   @keyframes menu-open {
     from { transform: translateY(-100%); }
     to { transform: translateY(0); }
   }
-}
 
-@media (max-width: 680px) {
-  .menu-navigation { padding-block-start: clamp(24px, 10dvh, 84px); }
+  @supports (clip-path: shape(from 0 0, hline to 100%, vline to 100%, close)) {
+    @property --menu-reveal-edge {
+      syntax: '<length-percentage>';
+      inherits: false;
+      initial-value: 100%;
+    }
+
+    @property --menu-blob-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --menu-ripple-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --menu-tail-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --menu-tip-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    .menu[open] {
+      --menu-blob-bottom: calc(var(--menu-reveal-edge) + var(--menu-blob-depth));
+      --menu-ripple-bottom: calc(var(--menu-reveal-edge) + var(--menu-ripple-depth));
+      --menu-tail-bottom: calc(var(--menu-reveal-edge) + var(--menu-tail-depth));
+      --menu-tip-bottom: calc(var(--menu-reveal-edge) + var(--menu-tip-depth));
+      --menu-trough-height: calc(var(--menu-reveal-edge) + var(--menu-ripple-depth) * 0.08);
+      --menu-reveal-duration: 920ms;
+
+      clip-path: shape(
+        from 0 0,
+        hline to 100%,
+        vline to var(--menu-reveal-edge),
+        curve to 88% var(--menu-blob-bottom)
+          with 96% var(--menu-reveal-edge) / 93% var(--menu-blob-bottom),
+        smooth to 76% var(--menu-trough-height) with 80% var(--menu-trough-height),
+        smooth to 64% var(--menu-ripple-bottom) with 69% var(--menu-ripple-bottom),
+        smooth to 51% var(--menu-trough-height) with 56% var(--menu-trough-height),
+        smooth to 38% var(--menu-tail-bottom) with 43% var(--menu-tail-bottom),
+        smooth to 24% var(--menu-trough-height) with 29% var(--menu-trough-height),
+        smooth to 12% var(--menu-tip-bottom) with 16% var(--menu-tip-bottom),
+        smooth to 0 var(--menu-reveal-edge) with 5% var(--menu-reveal-edge),
+        close
+      );
+      animation:
+        menu-reveal var(--menu-reveal-duration) cubic-bezier(0.42, 0.03, 0.3, 1) both,
+        menu-blob var(--menu-reveal-duration) ease-in-out both,
+        menu-ripple var(--menu-reveal-duration) ease-in-out both,
+        menu-tail var(--menu-reveal-duration) ease-in-out both;
+    }
+
+    @keyframes menu-reveal {
+      from { --menu-reveal-edge: 0%; }
+      to { --menu-reveal-edge: 100%; }
+    }
+
+    @keyframes menu-blob {
+      0%, 91%, 100% { --menu-blob-depth: 0px; }
+      27% { --menu-blob-depth: clamp(46px, min(15dvh, 18vw), 108px); }
+      55% { --menu-blob-depth: 32px; }
+      73% { --menu-blob-depth: -10px; }
+    }
+
+    @keyframes menu-ripple {
+      0%, 4%, 96%, 100% { --menu-ripple-depth: 0px; }
+      36% { --menu-ripple-depth: clamp(34px, min(12dvh, 14vw), 86px); }
+      64% { --menu-ripple-depth: 24px; }
+      81% { --menu-ripple-depth: -7px; }
+    }
+
+    @keyframes menu-tail {
+      0%, 7%, 100% { --menu-tail-depth: 0px; }
+      42% { --menu-tail-depth: clamp(28px, min(10dvh, 12vw), 72px); }
+      85% { --menu-tail-depth: -5px; }
+
+      0%, 10%, 100% { --menu-tip-depth: 0px; }
+      48% { --menu-tip-depth: clamp(24px, min(9dvh, 10vw), 62px); }
+      89% { --menu-tip-depth: -3px; }
+    }
+  }
 }
 
 .hero {
