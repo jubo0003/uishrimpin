@@ -1,3 +1,5 @@
+const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)');
+
 const menuButton = document.querySelector('.menu-toggle');
 const menu = document.querySelector('#menu');
 const menuCloseButton = menu.querySelector('.menu-close');
@@ -8,11 +10,13 @@ async function closeMenu() {
   if (!menu.open || menuClosing) return;
   menuClosing = true;
 
-  const animations = menu.getAnimations().filter(animation => animation.currentTime > 0);
-  await Promise.allSettled(animations.map(animation => {
-    animation.reverse();
-    return animation.finished;
-  }));
+  if (motionPreference.matches) {
+    const animations = menu.getAnimations().filter(animation => animation.currentTime > 0);
+    await Promise.allSettled(animations.map(animation => {
+      animation.reverse();
+      return animation.finished;
+    }));
+  }
 
   menu.close();
   menuClosing = false;
@@ -67,7 +71,6 @@ document.querySelectorAll('.button:not(.button--static)').forEach(button => {
 
 const heroMedia = document.querySelector('.hero-media');
 const heroMotionControl = document.querySelector('.hero-motion-control');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const heroSources = [
   'assets/hero-02.webp',
   'assets/hero-03.webp',
@@ -81,6 +84,7 @@ const heroSources = [
 const heroFrames = [heroMedia.querySelector('img')];
 const heroFrameDuration = 400;
 let activeHeroFrame = 0;
+let heroPaused = false;
 let heroPlaybackTimer;
 let heroFramesReady;
 
@@ -102,6 +106,7 @@ async function loadHeroFrames() {
 }
 
 function advanceHeroFrame() {
+  if (!motionPreference.matches) return;
   heroFrames[activeHeroFrame].hidden = true;
   activeHeroFrame = (activeHeroFrame + 1) % heroFrames.length;
   heroFrames[activeHeroFrame].hidden = false;
@@ -115,7 +120,7 @@ function setHeroPlayback(playing) {
 }
 
 async function syncHeroMotion() {
-  if (reducedMotion.matches) {
+  if (!motionPreference.matches) {
     setHeroPlayback(false);
     heroMotionControl.hidden = true;
     return;
@@ -123,14 +128,18 @@ async function syncHeroMotion() {
 
   heroFramesReady ??= loadHeroFrames();
   await heroFramesReady;
-  if (reducedMotion.matches || heroFrames.length < 2 || !heroMotionControl.hidden) return;
+  if (!motionPreference.matches || heroFrames.length < 2 || !heroMotionControl.hidden) return;
 
   heroMotionControl.hidden = false;
-  setHeroPlayback(true);
+  setHeroPlayback(!heroPaused);
 }
 
-heroMotionControl.addEventListener('click', () => setHeroPlayback(heroPlaybackTimer === undefined));
-reducedMotion.addEventListener('change', syncHeroMotion);
+heroMotionControl.addEventListener('click', () => {
+  if (!motionPreference.matches) return;
+  heroPaused = !heroPaused;
+  setHeroPlayback(!heroPaused);
+});
+motionPreference.addEventListener('change', syncHeroMotion);
 syncHeroMotion();
 
 if ('IntersectionObserver' in window) {
@@ -169,9 +178,10 @@ xfeltSlideshow.style.setProperty('--xfelt-dissolve', `${xfeltDissolve}ms`);
 
 function scheduleXfeltSlide(delay = xfeltHold) {
   clearTimeout(xfeltTimer);
-  if (!xfeltInView || xfeltPaused || reducedMotion.matches || xfeltReadySlides.length < 2) return;
+  if (!xfeltInView || xfeltPaused || !motionPreference.matches || xfeltReadySlides.length < 2) return;
 
   xfeltTimer = setTimeout(() => {
+    if (!motionPreference.matches) return;
     const nextIndex = (xfeltReadySlides.indexOf(xfeltSlide) + 1) % xfeltReadySlides.length;
     const nextSlide = xfeltReadySlides[nextIndex];
     for (const slide of xfeltReadySlides) {
@@ -185,8 +195,8 @@ function scheduleXfeltSlide(delay = xfeltHold) {
 }
 
 function syncXfeltPlayback() {
-  xfeltPlayback.hidden = reducedMotion.matches || xfeltReadySlides.length < 2;
-  xfeltPlayback.toggleAttribute('data-playing', !xfeltPaused);
+  xfeltPlayback.hidden = !motionPreference.matches || xfeltReadySlides.length < 2;
+  xfeltPlayback.toggleAttribute('data-playing', !xfeltPaused && !xfeltPlayback.hidden);
   xfeltPlayback.setAttribute('aria-label', xfeltPaused ? 'Afspil billedvisningen' : 'Sæt billedvisningen på pause');
   scheduleXfeltSlide();
 }
@@ -205,7 +215,7 @@ xfeltPlayback.addEventListener('click', () => {
   xfeltPaused = !xfeltPaused;
   syncXfeltPlayback();
 });
-reducedMotion.addEventListener('change', syncXfeltPlayback);
+motionPreference.addEventListener('change', syncXfeltPlayback);
 
 const newsletterForm = document.querySelector('#newsletter-form');
 const newsletterStatus = document.querySelector('#newsletter-status');
