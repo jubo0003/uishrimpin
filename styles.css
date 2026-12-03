@@ -60,7 +60,11 @@ img { display: block; max-inline-size: 100%; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+:focus-visible {
+  border-radius: var(--radius);
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
 section[id], footer[id] { scroll-margin-top: 24px; }
 
 .wide, .content {
@@ -77,6 +81,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
   top: 12px;
   left: var(--gutter);
   padding: 12px 16px;
+  border-radius: var(--radius);
   background: var(--ink);
   transform: translateY(-200%);
 }
@@ -106,6 +111,101 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 .button:hover { background: #952a14; }
 .button--dark { background: var(--ink); }
 .button--dark:hover { background: #373737; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports (clip-path: shape(from 0 0, arc to 10px 10px of 10px cw, close)) {
+    @property --button-morph {
+      syntax: '<number>';
+      inherits: false;
+      initial-value: 0;
+    }
+
+    @property --button-pointer-x {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0.5;
+    }
+
+    @property --button-pointer-y {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0.5;
+    }
+
+    .button:not(.button--dark) {
+      position: relative;
+      isolation: isolate;
+      background: transparent;
+      transition: --button-pointer-x 140ms ease-out, --button-pointer-y 140ms ease-out;
+    }
+
+    .button:not(.button--dark):hover { background: transparent; }
+
+    .button:not(.button--dark)::before {
+      --button-bleed: 18px;
+      --button-far-edge: calc(100% - var(--button-bleed));
+      --button-side-shift: calc(17px * var(--button-pointer-x));
+      --button-left-edge: calc(var(--button-bleed) + var(--button-morph) * (var(--button-side-shift) - 14px));
+      --button-right-edge: calc(var(--button-far-edge) + var(--button-morph) * (var(--button-side-shift) - 3px));
+      --button-left-radius: calc(var(--radius) + var(--button-morph) * (20px + 12px * var(--button-pointer-x)));
+      --button-right-radius: calc(var(--radius) + var(--button-morph) * (32px - 12px * var(--button-pointer-x)));
+      --button-left-corner: calc(var(--button-left-edge) + var(--button-left-radius));
+      --button-right-corner: calc(var(--button-right-edge) - var(--button-right-radius));
+      --button-left-top: calc(var(--button-bleed) + var(--button-morph) * (10px * var(--button-pointer-x) - 6px));
+      --button-right-top: calc(var(--button-bleed) + var(--button-morph) * (2px - 7px * var(--button-pointer-x)));
+      --button-left-bottom: calc(var(--button-far-edge) + var(--button-morph) * (3px - 9px * var(--button-pointer-x)));
+      --button-right-bottom: calc(var(--button-far-edge) + var(--button-morph) * (1px + 6px * var(--button-pointer-x)));
+      --button-left-middle: calc(38% + 17% * var(--button-pointer-y));
+      --button-right-middle: calc(42% + 19% * var(--button-pointer-y));
+      --button-left-upper-radius: calc(var(--radius) + var(--button-morph) * (var(--button-left-middle) - var(--button-left-top) - var(--radius)));
+      --button-left-lower-radius: calc(var(--radius) + var(--button-morph) * (var(--button-left-bottom) - var(--button-left-middle) - var(--radius)));
+      --button-right-upper-radius: calc(var(--radius) + var(--button-morph) * (var(--button-right-middle) - var(--button-right-top) - var(--radius)));
+      --button-right-lower-radius: calc(var(--radius) + var(--button-morph) * (var(--button-right-bottom) - var(--button-right-middle) - var(--radius)));
+      --button-handle-x: calc((var(--button-right-corner) - var(--button-left-corner)) * 0.19);
+      --button-wave-x: clamp(
+        calc(var(--button-left-corner) + 2 * var(--button-handle-x)),
+        calc(100% * var(--button-pointer-x)),
+        calc(var(--button-right-corner) - 2 * var(--button-handle-x))
+      );
+      --button-top-wave: calc(var(--button-bleed) + var(--button-morph) * (18px * var(--button-pointer-y) - 14px));
+      --button-bottom-wave: calc(var(--button-far-edge) + var(--button-morph) * (18px * var(--button-pointer-y) - 4px));
+
+      position: absolute;
+      z-index: -1;
+      inset: calc(-1 * var(--button-bleed));
+      background: var(--rust);
+      clip-path: shape(
+        from var(--button-left-corner) var(--button-left-top),
+        curve to var(--button-wave-x) var(--button-top-wave)
+          with calc(var(--button-left-corner) + var(--button-handle-x)) var(--button-left-top)
+          / calc(var(--button-wave-x) - var(--button-handle-x)) var(--button-top-wave),
+        smooth to var(--button-right-corner) var(--button-right-top)
+          with calc(var(--button-right-corner) - var(--button-handle-x)) var(--button-right-top),
+        arc to var(--button-right-edge) calc(var(--button-right-top) + var(--button-right-upper-radius))
+          of var(--button-right-radius) var(--button-right-upper-radius) cw,
+        vline to calc(var(--button-right-bottom) - var(--button-right-lower-radius)),
+        arc to var(--button-right-corner) var(--button-right-bottom)
+          of var(--button-right-radius) var(--button-right-lower-radius) cw,
+        curve to var(--button-wave-x) var(--button-bottom-wave)
+          with calc(var(--button-right-corner) - var(--button-handle-x)) var(--button-right-bottom)
+          / calc(var(--button-wave-x) + var(--button-handle-x)) var(--button-bottom-wave),
+        smooth to var(--button-left-corner) var(--button-left-bottom)
+          with calc(var(--button-left-corner) + var(--button-handle-x)) var(--button-left-bottom),
+        arc to var(--button-left-edge) calc(var(--button-left-bottom) - var(--button-left-lower-radius))
+          of var(--button-left-radius) var(--button-left-lower-radius) cw,
+        vline to calc(var(--button-left-top) + var(--button-left-upper-radius)),
+        arc to var(--button-left-corner) var(--button-left-top)
+          of var(--button-left-radius) var(--button-left-upper-radius) cw,
+        close
+      );
+      transition: --button-morph 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      content: '';
+    }
+
+    .button:not(.button--dark):hover::before { --button-morph: 1; }
+  }
+}
 
 .access-screen {
   display: grid;
@@ -420,6 +520,23 @@ html:has(.menu[open]) { overflow: hidden; }
 .hero-intro p { max-width: 657px; line-height: 1.45; }
 .hero-intro .button { flex-shrink: 0; }
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal] > section { transform-origin: center top; }
+
+  [data-scroll-reveal-state="pending"] > section:not(:focus-within) {
+    opacity: 0;
+    scale: 0.8;
+    translate: 0 24px;
+  }
+
+  [data-scroll-reveal-animated] > section:not(:focus-within) {
+    transition:
+      opacity 1500ms ease-out,
+      translate 1500ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 1500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 .courses {
   display: grid;
   justify-items: center;
@@ -428,15 +545,10 @@ html:has(.menu[open]) { overflow: hidden; }
   margin-bottom: calc(var(--section-space) - 13px);
 }
 
-.course-card-stage {
-  --course-start-scale: calc(1060 / 1300);
-  --course-drop: clamp(24px, 3vw, 44px);
-  width: 100%;
-  min-width: 0;
-}
-
 .course-grid {
   display: grid;
+  width: 100%;
+  min-width: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(18px, 2.51vw, 36px);
   margin: 0;
@@ -447,16 +559,6 @@ html:has(.menu[open]) { overflow: hidden; }
 .course-grid a { display: block; border-radius: var(--radius); }
 .course-grid img { width: 100%; height: auto; }
 .course-grid a:hover img { filter: brightness(1.08); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .course-card-stage[data-scroll-motion] { padding-block-end: var(--course-drop); }
-
-  .course-card-stage[data-scroll-motion] .course-grid {
-    transform-origin: center top;
-    transform: translateY(calc(var(--course-drop) * var(--course-progress, 0)))
-      scale(calc(var(--course-start-scale) + (1 - var(--course-start-scale)) * var(--course-progress, 0)));
-  }
-}
 
 .about { margin-bottom: var(--section-space); }
 
@@ -783,13 +885,12 @@ html:has(.menu[open]) { overflow: hidden; }
   .hero-content h1 { font-size: min(12.5vw, 85px); }
   .hero-intro { align-items: flex-start; flex-direction: column; gap: 18px; }
   .button { min-height: 46px; padding: 10px 24px; font-size: 16px; }
-  .course-card-stage { --course-start-scale: calc(334 / 350); --course-drop: 24px; }
   .course-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .about-copy { width: 100%; min-height: 0; margin: 0; }
   .about-collage { margin-top: 24px; }
   .about-collage img { width: 75%; }
   .about-gray { margin-top: 23%; }
-  .about-collage .button { position: static; justify-self: end; margin-top: 16px; }
+  .about-collage .button { position: relative; inset: auto; justify-self: end; margin-top: 16px; }
   .xfelt { grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter); }
   .xfelt-art { border-radius: var(--radius); }
   .xfelt-copy .button { margin-top: 24px; }

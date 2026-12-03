@@ -53,6 +53,18 @@ menu.addEventListener('click', async (event) => {
   link.click();
 });
 
+const buttonHoverMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+document.querySelectorAll('.button:not(.button--dark)').forEach(button => {
+  button.addEventListener('pointermove', (event) => {
+    if (!buttonHoverMotion.matches || event.pointerType === 'touch') return;
+
+    const { left, top, width, height } = button.getBoundingClientRect();
+    button.style.setProperty('--button-pointer-x', ((event.clientX - left) / width).toFixed(3));
+    button.style.setProperty('--button-pointer-y', ((event.clientY - top) / height).toFixed(3));
+  });
+});
+
 const heroMedia = document.querySelector('.hero-media');
 const heroMotionControl = document.querySelector('.hero-motion-control');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -121,41 +133,25 @@ heroMotionControl.addEventListener('click', () => setHeroPlayback(heroPlaybackTi
 reducedMotion.addEventListener('change', syncHeroMotion);
 syncHeroMotion();
 
-const courseStage = document.querySelector('.course-card-stage');
-let courseAnimationFrame;
+if ('IntersectionObserver' in window) {
+  const revealInset = 24;
+  const sectionObserver = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      const state = isIntersecting ? 'revealed' : 'pending';
+      if (target.dataset.scrollRevealState === state) continue;
 
-function updateCourseCards() {
-  if (reducedMotion.matches) return;
+      target.setAttribute('data-scroll-reveal-animated', '');
+      target.dataset.scrollRevealState = state;
+    }
+  }, { rootMargin: `-${revealInset}px 0px` });
 
-  const viewportHeight = window.innerHeight;
-  const start = viewportHeight * 0.98;
-  const end = viewportHeight * 0.08;
-  const top = courseStage.getBoundingClientRect().top;
-  const progress = Math.min(1, Math.max(0, (start - top) / (start - end)));
-  const easedProgress = progress * progress * (3 - 2 * progress);
-  courseStage.style.setProperty('--course-progress', easedProgress);
+  for (const region of document.querySelectorAll('[data-scroll-reveal]')) {
+    const { top, bottom } = region.getBoundingClientRect();
+    const inView = top <= window.innerHeight - revealInset && bottom >= revealInset;
+    region.dataset.scrollRevealState = inView ? 'revealed' : 'pending';
+    sectionObserver.observe(region);
+  }
 }
-
-function scheduleCourseAnimation() {
-  if (reducedMotion.matches || courseAnimationFrame !== undefined) return;
-
-  courseAnimationFrame = requestAnimationFrame(() => {
-    courseAnimationFrame = undefined;
-    updateCourseCards();
-  });
-}
-
-function syncCourseMotion() {
-  courseStage.toggleAttribute('data-scroll-motion', !reducedMotion.matches);
-  updateCourseCards();
-}
-
-window.addEventListener('scroll', scheduleCourseAnimation, { passive: true });
-window.addEventListener('resize', scheduleCourseAnimation);
-window.addEventListener('pageshow', scheduleCourseAnimation);
-reducedMotion.addEventListener('change', syncCourseMotion);
-document.fonts.ready.then(scheduleCourseAnimation);
-syncCourseMotion();
 
 const xfeltSlideshow = document.querySelector('.xfelt-art');
 const xfeltSlides = [...xfeltSlideshow.querySelectorAll('.xfelt-slide')];
