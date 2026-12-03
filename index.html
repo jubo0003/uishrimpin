@@ -6,7 +6,7 @@
     <meta name="description" content="Et skoleprojekt og fiktivt redesign af Akademiet.dk.">
     <meta name="robots" content="noindex, nofollow">
     <title>Skoleprojekt – Akademiet</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&amp;family=Inter:wght@400;600;800&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Inter:wght@400;600;800&amp;display=swap">
     <link rel="stylesheet" href="styles.css">
     <script src="access.js" defer></script>
   </head>
@@ -19,7 +19,7 @@
           <label for="access-code">Adgangskode</label>
           <div class="access-controls">
             <input id="access-code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="access-hint access-error">
-            <button class="button button--dark" type="submit">Gå til siden</button>
+            <button class="button button--dark button--static" type="submit">Gå til siden</button>
           </div>
           <p class="access-error" id="access-error" role="status"></p>
         </form>
@@ -29,13 +29,25 @@
     </main>
 
     <template id="site-content">
+    <svg class="playback-icon-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="playback-play" d="M22.47 9.78 L65.64 42.63 A8 8 0 0 1 65.64 55.37 L22.47 88.22 A8 8 0 0 1 9.62 81.86 L9.62 16.14 A8 8 0 0 1 22.47 9.78 Z" />
+        <g id="playback-pause">
+          <rect width="27" height="98" rx="8" />
+          <rect x="47" width="27" height="98" rx="8" />
+        </g>
+      </defs>
+    </svg>
     <a class="skip-link" href="#indhold">Spring til indhold</a>
 
     <header class="site-header wide" id="top">
       <a class="site-logo" href="#top" aria-label="Akademiet, forside">
         <img src="assets/akademiet-logo.svg" alt="" width="75" height="59">
       </a>
-      <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">Menu</button>
+      <div class="header-actions">
+        <a class="button" href="https://akademiet.dk/home/frequently-asked-questions-faq/">Ansøg nu</a>
+        <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">Menu</button>
+      </div>
     </header>
 
     <dialog class="menu" id="menu" aria-label="Menu">
@@ -43,7 +55,10 @@
         <a class="site-logo" href="#top" aria-label="Akademiet, forside">
           <img src="assets/menu-logo.svg" alt="" width="75" height="59">
         </a>
-        <button class="menu-toggle menu-close" type="button" autofocus>Luk</button>
+        <div class="header-actions">
+          <a class="button button--dark-red" href="https://akademiet.dk/home/frequently-asked-questions-faq/">Ansøg nu</a>
+          <button class="menu-toggle menu-close" type="button" autofocus>Luk</button>
+        </div>
       </div>
       <div class="menu-scroll">
         <nav class="menu-navigation wide" aria-label="Hovedmenu">
@@ -70,13 +85,10 @@
         <div class="hero-media" aria-hidden="true">
           <img class="hero-art" src="assets/hero-art.webp" alt="" width="1440" height="600" fetchpriority="high">
         </div>
-        <button class="hero-motion-control" type="button" aria-label="Sæt billedskift på pause" hidden>
+        <button class="playback-control hero-motion-control" type="button" aria-label="Sæt billedskift på pause" hidden>
           <svg width="74" height="98" viewBox="0 0 74 98" fill="currentColor" aria-hidden="true" focusable="false">
-            <path class="hero-play-icon" d="M22.47 9.78 L65.64 42.63 A8 8 0 0 1 65.64 55.37 L22.47 88.22 A8 8 0 0 1 9.62 81.86 L9.62 16.14 A8 8 0 0 1 22.47 9.78 Z" />
-            <g class="hero-pause-icon">
-              <rect width="27" height="98" rx="8" />
-              <rect x="47" width="27" height="98" rx="8" />
-            </g>
+            <use class="playback-play-icon" href="#playback-play" />
+            <use class="playback-pause-icon" href="#playback-pause" />
           </svg>
         </button>
         <div class="hero-content content">
@@ -127,7 +139,12 @@
             <img class="xfelt-slide is-current" src="assets/x-felt-art.webp" alt="" width="770" height="426" loading="lazy">
             <img class="xfelt-slide" src="assets/x-felt-slide-02.webp" alt="" width="770" height="426" loading="lazy">
             <img class="xfelt-slide" src="assets/x-felt-slide-03.webp" alt="" width="771" height="426" loading="lazy">
-            <button class="button button--dark xfelt-playback" type="button" aria-label="Sæt billedvisningen på pause" hidden>Pause</button>
+            <button class="playback-control xfelt-playback" type="button" aria-label="Sæt billedvisningen på pause" hidden>
+              <svg width="22" height="29" viewBox="0 0 74 98" fill="currentColor" aria-hidden="true" focusable="false">
+                <use class="playback-play-icon" href="#playback-play" />
+                <use class="playback-pause-icon" href="#playback-pause" />
+              </svg>
+            </button>
           </div>
         </section>
       </div>
@@ -216,8 +233,8 @@
               <span>Stefansgade 9<br>2200 København<br>Denmark</span>
             </address>
             <div class="social-links">
-              <a href="https://www.facebook.com/AkademietKBH" aria-label="Akademiet på Facebook"><img src="assets/facebook.svg" alt="" width="42" height="42" loading="lazy"></a>
-              <a href="https://www.instagram.com/akademiet_kbh/" aria-label="Akademiet på Instagram"><img src="assets/instagram.svg" alt="" width="42" height="42" loading="lazy"></a>
+              <a class="footer-icon-link footer-facebook" href="https://www.facebook.com/AkademietKBH" aria-label="Akademiet på Facebook"></a>
+              <a class="footer-icon-link footer-instagram" href="https://www.instagram.com/akademiet_kbh/" aria-label="Akademiet på Instagram"></a>
             </div>
           </section>
 
@@ -231,7 +248,7 @@
                 <p>Københavns Kommune støtter og samarbejder med daghøjskolerne for derigennem at kunne stille målrettede tilbud til rådighed til borgere, der har brug for afklaring som et skridt på vejen mod mere formel uddannelse eller tilbage til arbejdsmarkedet.</p>
                 <a href="https://www.kk.dk/borger/uddannelse/daghoejskoler" aria-label="Læs mere om Københavns Kommunes daghøjskoler">Læs mere her</a>
               </div>
-              <a class="municipality-logo" href="https://www.kk.dk/borger/uddannelse/daghoejskoler" aria-label="Københavns Kommune"><img src="assets/copenhagen-logo.svg" alt="" width="55" height="55" loading="lazy"></a>
+              <a class="footer-icon-link municipality-logo" href="https://www.kk.dk/borger/uddannelse/daghoejskoler" aria-label="Københavns Kommune"></a>
             </div>
           </div>
         </div>

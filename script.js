@@ -55,7 +55,7 @@ menu.addEventListener('click', async (event) => {
 
 const buttonHoverMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
-document.querySelectorAll('.button:not(.button--dark)').forEach(button => {
+document.querySelectorAll('.button:not(.button--static)').forEach(button => {
   button.addEventListener('pointermove', (event) => {
     if (!buttonHoverMotion.matches || event.pointerType === 'touch') return;
 
@@ -110,7 +110,7 @@ function advanceHeroFrame() {
 function setHeroPlayback(playing) {
   clearInterval(heroPlaybackTimer);
   heroPlaybackTimer = playing ? setInterval(advanceHeroFrame, heroFrameDuration) : undefined;
-  heroMotionControl.classList.toggle('is-playing', playing);
+  heroMotionControl.toggleAttribute('data-playing', playing);
   heroMotionControl.setAttribute('aria-label', playing ? 'Sæt billedskift på pause' : 'Afspil billedskift');
 }
 
@@ -187,7 +187,6 @@ function scheduleXfeltSlide(delay = xfeltHold) {
 function syncXfeltPlayback() {
   xfeltPlayback.hidden = reducedMotion.matches || xfeltReadySlides.length < 2;
   xfeltPlayback.toggleAttribute('data-playing', !xfeltPaused);
-  xfeltPlayback.textContent = xfeltPaused ? 'Afspil' : 'Pause';
   xfeltPlayback.setAttribute('aria-label', xfeltPaused ? 'Afspil billedvisningen' : 'Sæt billedvisningen på pause');
   scheduleXfeltSlide();
 }

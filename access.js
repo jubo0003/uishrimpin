@@ -5,6 +5,19 @@ const accessError = document.querySelector('#access-error');
 const siteContent = document.querySelector('#site-content');
 const accessKey = 'akademiet-project-access';
 
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    document.documentElement.setAttribute('data-tab-navigation', '');
+  }
+});
+
+function endTabNavigation() {
+  document.documentElement.removeAttribute('data-tab-navigation');
+}
+
+document.addEventListener('pointerdown', endTabNavigation);
+document.addEventListener('wheel', endTabNavigation, { passive: true });
+
 function showSite() {
   accessScreen.replaceWith(siteContent.content);
   siteContent.remove();

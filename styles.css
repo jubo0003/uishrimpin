@@ -12,11 +12,13 @@
   --paper: #f5f5f5;
   --card: #e5e5e5;
   --rust: #b3341a;
+  --brandfarve-800: #531306;
+  --brandfarve-900: #330802;
   --grain-image: url('assets/page-noise.webp');
   --radius: 16px;
   --gutter: clamp(20px, 4.86vw, 70px);
   --header-inset: clamp(22px, 3.2vw, 46px);
-  --section-space: clamp(104px, 16.67vw, 240px);
+  --section-space: clamp(92px, 14.58vw, 210px);
   --body-font: 'Instrument Sans', Arial, sans-serif;
   --nav-font: Inter, Arial, sans-serif;
   --display-font: 'Blød Display', 'Arial Black', sans-serif;
@@ -60,7 +62,8 @@ img { display: block; max-inline-size: 100%; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-:focus-visible {
+:focus-visible { outline: none; }
+:where([data-tab-navigation]) :focus-visible:where(:not([tabindex="-1"])) {
   border-radius: var(--radius);
   outline: 3px solid currentColor;
   outline-offset: 5px;
@@ -89,6 +92,8 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 .skip-link:focus { transform: translateY(0); }
 
 .button {
+  --button-fill: var(--rust);
+  --button-active-fill: var(--brandfarve-800);
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -98,7 +103,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
   padding: 12px 36px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--rust);
+  background: var(--button-fill);
   color: var(--paper);
   font-size: 20px;
   font-weight: 700;
@@ -108,9 +113,18 @@ section[id], footer[id] { scroll-margin-top: 24px; }
   text-transform: uppercase;
 }
 
-.button:hover { background: #952a14; }
-.button--dark { background: var(--ink); }
-.button--dark:hover { background: #373737; }
+.button:hover { background: var(--button-hover-fill, #952a14); }
+.button--dark {
+  --button-fill: var(--ink);
+  --button-hover-fill: var(--button-fill);
+}
+.button--dark.button--static { --button-hover-fill: #373737; }
+.button--dark-red {
+  --button-fill: var(--brandfarve-800);
+  --button-hover-fill: var(--button-fill);
+  --button-active-fill: var(--brandfarve-900);
+}
+.button:active { background: var(--button-active-fill); }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   @supports (clip-path: shape(from 0 0, arc to 10px 10px of 10px cw, close)) {
@@ -132,16 +146,16 @@ section[id], footer[id] { scroll-margin-top: 24px; }
       initial-value: 0.5;
     }
 
-    .button:not(.button--dark) {
+    .button:not(.button--static) {
       position: relative;
       isolation: isolate;
       background: transparent;
       transition: --button-pointer-x 140ms ease-out, --button-pointer-y 140ms ease-out;
     }
 
-    .button:not(.button--dark):hover { background: transparent; }
+    .button:not(.button--static):is(:hover, :active) { background: transparent; }
 
-    .button:not(.button--dark)::before {
+    .button:not(.button--static)::before {
       --button-bleed: 18px;
       --button-far-edge: calc(100% - var(--button-bleed));
       --button-side-shift: calc(17px * var(--button-pointer-x));
@@ -173,7 +187,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
       position: absolute;
       z-index: -1;
       inset: calc(-1 * var(--button-bleed));
-      background: var(--rust);
+      background: var(--button-fill);
       clip-path: shape(
         from var(--button-left-corner) var(--button-left-top),
         curve to var(--button-wave-x) var(--button-top-wave)
@@ -203,7 +217,8 @@ section[id], footer[id] { scroll-margin-top: 24px; }
       content: '';
     }
 
-    .button:not(.button--dark):hover::before { --button-morph: 1; }
+    .button:not(.button--static):hover::before { --button-morph: 1; }
+    .button:not(.button--static):active::before { background: var(--button-active-fill); }
   }
 }
 
@@ -262,14 +277,24 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 
 .site-logo { display: block; line-height: 0; }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3.83vw, 55px);
+}
+
 .menu-toggle {
+  width: clamp(60px, 5vw, 72px);
   padding: 9px 0 9px 12px;
   border: 0;
   background: transparent;
   color: var(--paper);
-  font: 400 20px / 1.2 var(--nav-font);
+  font: 600 20px / 1.2 var(--body-font);
+  text-align: right;
   text-transform: uppercase;
 }
+
+.menu-toggle:active { color: var(--brandfarve-800); }
 
 .menu {
   --grain-image: url('assets/menu-noise.webp');
@@ -473,6 +498,18 @@ html:has(.menu[open]) { overflow: hidden; }
   object-fit: cover;
 }
 
+.playback-icon-definitions { position: absolute; }
+
+.playback-control {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+}
+
+.playback-pause-icon, .playback-control[data-playing] .playback-play-icon { display: none; }
+.playback-control[data-playing] .playback-pause-icon { display: inline; }
+
 .hero-motion-control {
   position: absolute;
   z-index: 1;
@@ -480,10 +517,6 @@ html:has(.menu[open]) { overflow: hidden; }
   left: 50%;
   width: clamp(44px, 5.14vw, 74px);
   aspect-ratio: 74 / 98;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--paper);
   transform: translate(-50%, -50%);
 }
 
@@ -493,11 +526,8 @@ html:has(.menu[open]) { overflow: hidden; }
   height: auto;
 }
 
-.hero-pause-icon, .hero-motion-control.is-playing .hero-play-icon { display: none; }
-.hero-motion-control.is-playing .hero-pause-icon { display: inline; }
-
 @media (hover: hover) and (pointer: fine) {
-  .hero-motion-control.is-playing { opacity: 0; transition: opacity 300ms ease-out; }
+  .hero-motion-control[data-playing] { opacity: 0; transition: opacity 300ms ease-out; }
   .hero:hover .hero-motion-control, .hero-motion-control:focus-visible { opacity: 1; }
 }
 
@@ -541,7 +571,7 @@ html:has(.menu[open]) { overflow: hidden; }
   display: grid;
   justify-items: center;
   gap: clamp(26px, 4.95vw, 71px);
-  margin-top: clamp(70px, 8.57vw, 123px);
+  margin-top: clamp(62px, 7.5vw, 108px);
   margin-bottom: calc(var(--section-space) - 13px);
 }
 
@@ -644,9 +674,10 @@ html:has(.menu[open]) { overflow: hidden; }
   right: 12px;
   bottom: 12px;
   z-index: 2;
-  min-height: 44px;
-  padding: 8px 14px;
-  font-size: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
 }
 
 @media (width > 1440px) {
@@ -665,7 +696,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .teachers {
   width: min(100% - 2 * var(--gutter), 1184px);
   margin-inline: auto;
-  margin-bottom: clamp(70px, 7.78vw, 112px);
+  margin-bottom: clamp(62px, 6.8vw, 98px);
 }
 
 .teacher-grid {
@@ -762,6 +793,7 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 
 .site-footer { background: var(--rust); }
+.site-footer a:hover { color: var(--brandfarve-800); }
 
 .footer-inner {
   position: relative;
@@ -788,7 +820,7 @@ html:has(.menu[open]) { overflow: hidden; }
 
 .newsletter-input { position: relative; }
 
-.newsletter-input:has(input:focus-visible)::after {
+:where([data-tab-navigation]) .newsletter-input:has(input:focus-visible)::after {
   position: absolute;
   inset: -8px;
   border: 3px solid currentColor;
@@ -819,7 +851,7 @@ html:has(.menu[open]) { overflow: hidden; }
   display: grid;
   grid-template-columns: 39% minmax(0, 435px);
   gap: 0;
-  margin-top: clamp(68px, 7.92vw, 114px);
+  margin-top: clamp(100px, 10.7vw, 154px);
 }
 
 .footer-details h2, .footer-policies, .footer-municipality a {
@@ -835,13 +867,25 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 
 .footer-contact address a { justify-self: start; text-decoration: none; }
-.footer-contact address a:hover { text-decoration: underline; }
 
 .social-links {
   display: flex;
   gap: 12px;
   margin-top: 42px;
 }
+
+.footer-icon-link { display: block; width: 42px; }
+
+.footer-icon-link::before {
+  display: block;
+  aspect-ratio: 1;
+  background-color: currentColor;
+  mask: var(--footer-icon) center / contain no-repeat;
+  content: '';
+}
+
+.footer-facebook { --footer-icon: url('assets/facebook.svg'); }
+.footer-instagram { --footer-icon: url('assets/instagram.svg'); }
 
 .footer-policies { display: grid; gap: 53px; }
 .footer-policies a { width: fit-content; }
@@ -856,7 +900,11 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 
 .footer-municipality a:not(.municipality-logo) { display: inline-block; margin-top: 12px; }
-.municipality-logo { margin-bottom: 8px; }
+.municipality-logo {
+  --footer-icon: url('assets/copenhagen-logo.svg');
+  width: 55px;
+  margin-bottom: 8px;
+}
 
 .footer-wordmark {
   position: absolute;
