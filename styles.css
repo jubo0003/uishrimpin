@@ -298,6 +298,16 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 
 .menu-toggle:active { color: var(--brandfarve-800); }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .menu-toggle > span {
+    display: inline-block;
+    transform-origin: center;
+    transition: scale 180ms ease-out;
+  }
+
+  .menu-toggle:hover > span { scale: 1.08; }
+}
+
 .menu {
   --grain-image: url('assets/menu-noise.webp');
   position: fixed;
@@ -557,15 +567,15 @@ html:has(.menu[open]) { overflow: hidden; }
 
   [data-scroll-reveal-state="pending"] > section:not(:focus-within) {
     opacity: 0;
-    scale: 0.8;
-    translate: 0 24px;
+    scale: 0.9;
+    translate: 0 14px;
   }
 
   [data-scroll-reveal-animated] > section:not(:focus-within) {
     transition:
-      opacity 1500ms ease-out,
-      translate 1500ms cubic-bezier(0.22, 1, 0.36, 1),
-      scale 1500ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 1200ms ease-out,
+      translate 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 1200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
