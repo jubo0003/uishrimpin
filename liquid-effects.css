@@ -1,0 +1,249 @@
+/* Liquid button hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports (clip-path: shape(from 0 0, arc to 10px 10px of 10px cw, close)) {
+    @property --button-morph {
+      syntax: '<number>';
+      inherits: false;
+      initial-value: 0;
+    }
+
+    @property --button-pointer-x {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0.5;
+    }
+
+    @property --button-pointer-y {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0.5;
+    }
+
+    .button:not(.button--static) {
+      position: relative;
+      isolation: isolate;
+      background: transparent;
+      transition: --button-pointer-x 140ms ease-out, --button-pointer-y 140ms ease-out;
+    }
+
+    .button:not(.button--static):is(:hover, :active) {
+      background: transparent;
+    }
+
+    /* The button stays in place. Only the background shape moves. */
+    .button:not(.button--static)::before {
+      /* Extra room for the shape to grow past the button edges. */
+      --button-bleed: 18px;
+      --button-far-edge: calc(100% - var(--button-bleed));
+      --button-side-shift: calc(17px * var(--button-pointer-x));
+      --button-left-edge: calc(var(--button-bleed) + var(--button-morph) * (var(--button-side-shift) - 14px));
+      --button-right-edge: calc(var(--button-far-edge) + var(--button-morph) * (var(--button-side-shift) - 3px));
+      --button-left-radius: calc(var(--radius) + var(--button-morph) * (20px + 12px * var(--button-pointer-x)));
+      --button-right-radius: calc(var(--radius) + var(--button-morph) * (32px - 12px * var(--button-pointer-x)));
+      --button-left-corner: calc(var(--button-left-edge) + var(--button-left-radius));
+      --button-right-corner: calc(var(--button-right-edge) - var(--button-right-radius));
+      --button-left-top: calc(var(--button-bleed) + var(--button-morph) * (10px * var(--button-pointer-x) - 6px));
+      --button-right-top: calc(var(--button-bleed) + var(--button-morph) * (2px - 7px * var(--button-pointer-x)));
+      --button-left-bottom: calc(var(--button-far-edge) + var(--button-morph) * (3px - 9px * var(--button-pointer-x)));
+      --button-right-bottom: calc(var(--button-far-edge) + var(--button-morph) * (1px + 6px * var(--button-pointer-x)));
+      --button-left-middle: calc(38% + 17% * var(--button-pointer-y));
+      --button-right-middle: calc(42% + 19% * var(--button-pointer-y));
+
+      /* The four corner arcs connect the top and bottom curves. */
+      --button-left-upper-radius: calc(var(--radius) + var(--button-morph) * (var(--button-left-middle) - var(--button-left-top) - var(--radius)));
+      --button-left-lower-radius: calc(var(--radius) + var(--button-morph) * (var(--button-left-bottom) - var(--button-left-middle) - var(--radius)));
+      --button-right-upper-radius: calc(var(--radius) + var(--button-morph) * (var(--button-right-middle) - var(--button-right-top) - var(--radius)));
+      --button-right-lower-radius: calc(var(--radius) + var(--button-morph) * (var(--button-right-bottom) - var(--button-right-middle) - var(--radius)));
+
+      /* Keep the curve inside the corners as it follows the pointer. */
+      --button-handle-x: calc((var(--button-right-corner) - var(--button-left-corner)) * 0.19);
+      --button-wave-x: clamp(
+        calc(var(--button-left-corner) + 2 * var(--button-handle-x)),
+        calc(100% * var(--button-pointer-x)),
+        calc(var(--button-right-corner) - 2 * var(--button-handle-x))
+      );
+      --button-top-wave: calc(var(--button-bleed) + var(--button-morph) * (18px * var(--button-pointer-y) - 14px));
+      --button-bottom-wave: calc(var(--button-far-edge) + var(--button-morph) * (18px * var(--button-pointer-y) - 4px));
+
+      position: absolute;
+      z-index: -1;
+      inset: calc(-1 * var(--button-bleed));
+      background: var(--button-fill);
+      clip-path: shape(
+        from var(--button-left-corner) var(--button-left-top),
+        curve to var(--button-wave-x) var(--button-top-wave)
+          with calc(var(--button-left-corner) + var(--button-handle-x)) var(--button-left-top)
+          / calc(var(--button-wave-x) - var(--button-handle-x)) var(--button-top-wave),
+        smooth to var(--button-right-corner) var(--button-right-top)
+          with calc(var(--button-right-corner) - var(--button-handle-x)) var(--button-right-top),
+        arc to var(--button-right-edge) calc(var(--button-right-top) + var(--button-right-upper-radius))
+          of var(--button-right-radius) var(--button-right-upper-radius) cw,
+        vline to calc(var(--button-right-bottom) - var(--button-right-lower-radius)),
+        arc to var(--button-right-corner) var(--button-right-bottom)
+          of var(--button-right-radius) var(--button-right-lower-radius) cw,
+        curve to var(--button-wave-x) var(--button-bottom-wave)
+          with calc(var(--button-right-corner) - var(--button-handle-x)) var(--button-right-bottom)
+          / calc(var(--button-wave-x) + var(--button-handle-x)) var(--button-bottom-wave),
+        smooth to var(--button-left-corner) var(--button-left-bottom)
+          with calc(var(--button-left-corner) + var(--button-handle-x)) var(--button-left-bottom),
+        arc to var(--button-left-edge) calc(var(--button-left-bottom) - var(--button-left-lower-radius))
+          of var(--button-left-radius) var(--button-left-lower-radius) cw,
+        vline to calc(var(--button-left-top) + var(--button-left-upper-radius)),
+        arc to var(--button-left-corner) var(--button-left-top)
+          of var(--button-left-radius) var(--button-left-upper-radius) cw,
+        close
+      );
+      transition: --button-morph 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      content: '';
+    }
+
+    .button:not(.button--static):hover::before {
+      --button-morph: 1;
+    }
+    .button:not(.button--static):active::before {
+      background: var(--button-active-fill);
+    }
+  }
+}
+
+/* Liquid menu animation */
+@media (prefers-reduced-motion: no-preference) {
+  /* Browsers without shape() use a slide instead. */
+  .menu[open] {
+    animation: menu-open 360ms ease-out both;
+  }
+
+  @keyframes menu-open {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @supports (clip-path: shape(from 0 0, hline to 100%, vline to 100%, close)) {
+    @property --menu-reveal-edge {
+      syntax: '<length-percentage>';
+      inherits: false;
+      initial-value: 100%;
+    }
+
+    @property --menu-blob-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --menu-ripple-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --menu-tail-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --menu-tip-depth {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    /* The lower edge follows the reveal progress and the moving waves. */
+    .menu[open] {
+      --menu-blob-bottom: calc(var(--menu-reveal-edge) + var(--menu-blob-depth));
+      --menu-ripple-bottom: calc(var(--menu-reveal-edge) + var(--menu-ripple-depth));
+      --menu-tail-bottom: calc(var(--menu-reveal-edge) + var(--menu-tail-depth));
+      --menu-tip-bottom: calc(var(--menu-reveal-edge) + var(--menu-tip-depth));
+      --menu-trough-height: calc(var(--menu-reveal-edge) + var(--menu-ripple-depth) * 0.08);
+      --menu-reveal-duration: 920ms;
+
+      clip-path: shape(
+        from 0 0,
+        hline to 100%,
+        vline to var(--menu-reveal-edge),
+        curve to 88% var(--menu-blob-bottom)
+          with 96% var(--menu-reveal-edge) / 93% var(--menu-blob-bottom),
+        smooth to 76% var(--menu-trough-height) with 80% var(--menu-trough-height),
+        smooth to 64% var(--menu-ripple-bottom) with 69% var(--menu-ripple-bottom),
+        smooth to 51% var(--menu-trough-height) with 56% var(--menu-trough-height),
+        smooth to 38% var(--menu-tail-bottom) with 43% var(--menu-tail-bottom),
+        smooth to 24% var(--menu-trough-height) with 29% var(--menu-trough-height),
+        smooth to 12% var(--menu-tip-bottom) with 16% var(--menu-tip-bottom),
+        smooth to 0 var(--menu-reveal-edge) with 5% var(--menu-reveal-edge),
+        close
+      );
+      animation:
+        menu-reveal var(--menu-reveal-duration) cubic-bezier(0.42, 0.03, 0.3, 1) both,
+        menu-blob var(--menu-reveal-duration) ease-in-out both,
+        menu-ripple var(--menu-reveal-duration) ease-in-out both,
+        menu-tail var(--menu-reveal-duration) ease-in-out both;
+    }
+
+    @keyframes menu-reveal {
+      from {
+        --menu-reveal-edge: 0%;
+      }
+      to {
+        --menu-reveal-edge: 100%;
+      }
+    }
+
+    @keyframes menu-blob {
+      0%, 91%, 100% {
+        --menu-blob-depth: 0px;
+      }
+      27% {
+        --menu-blob-depth: clamp(46px, min(15dvh, 18vw), 108px);
+      }
+      55% {
+        --menu-blob-depth: 32px;
+      }
+      73% {
+        --menu-blob-depth: -10px;
+      }
+    }
+
+    @keyframes menu-ripple {
+      0%, 4%, 96%, 100% {
+        --menu-ripple-depth: 0px;
+      }
+      36% {
+        --menu-ripple-depth: clamp(34px, min(12dvh, 14vw), 86px);
+      }
+      64% {
+        --menu-ripple-depth: 24px;
+      }
+      81% {
+        --menu-ripple-depth: -7px;
+      }
+    }
+
+    @keyframes menu-tail {
+      0%, 7%, 100% {
+        --menu-tail-depth: 0px;
+      }
+      42% {
+        --menu-tail-depth: clamp(28px, min(10dvh, 12vw), 72px);
+      }
+      85% {
+        --menu-tail-depth: -5px;
+      }
+
+      0%, 10%, 100% {
+        --menu-tip-depth: 0px;
+      }
+      48% {
+        --menu-tip-depth: clamp(24px, min(9dvh, 10vw), 62px);
+      }
+      89% {
+        --menu-tip-depth: -3px;
+      }
+    }
+  }
+}

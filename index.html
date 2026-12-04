@@ -8,18 +8,32 @@
     <title>Skoleprojekt – Akademiet</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" sizes="any">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Inter:wght@400;600;800&amp;display=swap">
+    <!-- Load layout styles after the liquid effects so layout rules take priority. -->
+    <link rel="stylesheet" href="liquid-effects.css">
     <link rel="stylesheet" href="styles.css">
     <script src="access.js" defer></script>
   </head>
   <body>
+    <!-- School project entry screen -->
     <main class="access-screen" id="access-screen" aria-labelledby="access-title">
       <div class="access-content">
         <h1 id="access-title">Skoleprojekt</h1>
-        <p>Dette er et skoleprojekt. Siden har ingen tilknytning til Akademiet og er et fiktivt redesign af Akademiet.dk.</p>
+        <p>
+          Dette er et skoleprojekt. Siden har ingen tilknytning til Akademiet og er et fiktivt redesign af
+          Akademiet.dk.
+        </p>
         <form class="access-form" id="access-form" hidden>
           <label for="access-code">Adgangskode</label>
           <div class="access-controls">
-            <input id="access-code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="access-hint access-error">
+            <input
+              id="access-code"
+              type="password"
+              required
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="access-hint access-error"
+            >
             <button class="button button--dark button--static" type="submit">Gå til siden</button>
           </div>
           <p class="access-error" id="access-error" role="status"></p>
@@ -29,237 +43,423 @@
       </div>
     </main>
 
+    <!-- The entry screen loads the page below after the access code is entered. -->
     <template id="site-content">
-    <svg class="playback-icon-definitions" width="0" height="0" aria-hidden="true" focusable="false">
-      <defs>
-        <path id="playback-play" d="M22.47 9.78 L65.64 42.63 A8 8 0 0 1 65.64 55.37 L22.47 88.22 A8 8 0 0 1 9.62 81.86 L9.62 16.14 A8 8 0 0 1 22.47 9.78 Z" />
-        <g id="playback-pause">
-          <rect width="27" height="98" rx="8" />
-          <rect x="47" width="27" height="98" rx="8" />
-        </g>
-      </defs>
-    </svg>
-    <a class="skip-link" href="#indhold">Spring til indhold</a>
+      <!-- Play and pause icons shared by the two slideshows -->
+      <svg class="playback-icon-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="playback-play" d="M22.47 9.78 L65.64 42.63 A8 8 0 0 1 65.64 55.37 L22.47 88.22 A8 8 0 0 1 9.62 81.86 L9.62 16.14 A8 8 0 0 1 22.47 9.78 Z" />
+          <g id="playback-pause">
+            <rect width="27" height="98" rx="8" />
+            <rect x="47" width="27" height="98" rx="8" />
+          </g>
+        </defs>
+      </svg>
+      <a class="skip-link" href="#indhold">Spring til indhold</a>
 
-    <header class="site-header wide" id="top">
-      <a class="site-logo" href="#top" aria-label="Akademiet, forside">
-        <img src="assets/akademiet-logo.svg" alt="" width="75" height="59">
-      </a>
-      <div class="header-actions">
-        <a class="button" href="https://akademiet.dk/home/frequently-asked-questions-faq/">Ansøg nu</a>
-        <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
-      </div>
-    </header>
-
-    <dialog class="menu" id="menu" aria-label="Menu">
-      <div class="menu-header wide">
+      <!-- Site header -->
+      <header class="site-header wide" id="top">
         <a class="site-logo" href="#top" aria-label="Akademiet, forside">
-          <img src="assets/menu-logo.svg" alt="" width="75" height="59">
+          <img src="assets/akademiet-logo.svg" alt="" width="75" height="59">
         </a>
         <div class="header-actions">
-          <a class="button button--dark-red" href="https://akademiet.dk/home/frequently-asked-questions-faq/">Ansøg nu</a>
-          <button class="menu-toggle menu-close" type="button" autofocus><span>Luk</span></button>
+          <a class="button" href="https://akademiet.dk/home/frequently-asked-questions-faq/">Ansøg nu</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="menu"
+          >
+            <span>Menu</span>
+          </button>
         </div>
-      </div>
-      <div class="menu-scroll">
-        <nav class="menu-navigation wide" aria-label="Hovedmenu">
-          <ul class="menu-links">
-            <li class="menu-courses">
-              <a href="#kurser">Kurser</a>
-              <ul class="menu-course-links">
-                <li><a href="https://akademiet.dk/kursusside-musik/">Musik+</a></li>
-                <li><a href="https://akademiet.dk/kursus-side-scene-kunst/">Scenekunst</a></li>
-                <li><a href="https://akademiet.dk/kursus-side-danse-teater/">Danseteater</a></li>
-                <li><a href="https://akademiet.dk/home/elementor-1137/">Den erfarne skuespiller</a></li>
-              </ul>
-            </li>
-            <li><a href="#om-akademiet">Om Akademiet</a></li>
-            <li><a href="#x-felt">X-felt</a></li>
-            <li><a href="https://akademiet.dk/home/frequently-asked-questions-faq/">Optagelse</a></li>
-          </ul>
-        </nav>
-      </div>
-    </dialog>
+      </header>
 
-    <main id="indhold" tabindex="-1">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-media" aria-hidden="true">
-          <img class="hero-art" src="assets/hero-art.webp" alt="" width="1440" height="600" fetchpriority="high">
-        </div>
-        <button class="playback-control hero-motion-control" type="button" aria-label="Sæt billedskift på pause" hidden>
-          <svg width="74" height="98" viewBox="0 0 74 98" fill="currentColor" aria-hidden="true" focusable="false">
-            <use class="playback-play-icon" href="#playback-play" />
-            <use class="playback-pause-icon" href="#playback-pause" />
-          </svg>
-        </button>
-        <div class="hero-content content">
-          <h1 id="hero-title">Akademiet</h1>
-          <div class="hero-intro">
-            <p>Københavns daghøjskole for musik, dans og teater.<br>
-              Et ambitiøst kreativt fællesskab, der udvikler, udfordrer og inspirerer.</p>
-            <a class="button" href="#kurser">Se kurserne</a>
-          </div>
-        </div>
-      </section>
-
-      <div data-scroll-reveal>
-        <section class="courses wide" id="kurser" aria-label="Kurser">
-          <ul class="course-grid">
-            <li><a href="https://akademiet.dk/kursus-side-scene-kunst/"><img src="assets/scenekunst.webp" alt="Scenekunst" width="334" height="410"></a></li>
-            <li><a href="https://akademiet.dk/kursusside-musik/"><img src="assets/musik.webp" alt="Musik+" width="334" height="410"></a></li>
-            <li><a href="https://akademiet.dk/kursus-side-danse-teater/"><img src="assets/danseteater.webp" alt="Danseteater" width="334" height="410"></a></li>
-          </ul>
-          <a class="button" href="https://akademiet.dk/home/elementor-1137/">Se kurserne</a>
-        </section>
-      </div>
-
-      <div data-scroll-reveal>
-        <section class="about wide" id="om-akademiet" aria-labelledby="about-title">
-          <div class="about-copy">
-            <h2 id="about-title">Om AKADEMIET</h2>
-            <p>Akademiet er en daghøjskole for dig, hvis interesser roterer om kunstarter som danseteater, scenekunst eller musik. Måske drømmer du om at kunne arbejde professionelt med din kunst? Måske har du allerede i flere år været ude og snuse til miljøet, men du mangler en faglig ballast, der kan gøre dig klar til at træffe mere sikre valg?</p>
-          </div>
-          <div class="about-collage">
-            <img class="about-red" src="assets/about-red.webp" alt="" width="683" height="332" loading="lazy">
-            <img class="about-gray" src="assets/about-gray.webp" alt="" width="683" height="332" loading="lazy">
-            <a class="button" href="https://akademiet.dk/home/om-akademiet/" aria-label="Læs mere om Akademiet">Læs mere</a>
-          </div>
-        </section>
-      </div>
-
-      <div data-scroll-reveal>
-        <section class="xfelt" id="x-felt" aria-labelledby="xfelt-title">
-          <div class="xfelt-copy">
-            <h2 id="xfelt-title">OM X-felt</h2>
-            <p>X-felt er Akademiets scenerum som indgår som en aktiv del af Akademiets samlede arbejdsrum for de kunstarter, der er repræsenteret på skolen.</p>
-            <p>Akademiet ønsker at understøtte og nære de kunstarter, som skolen arbejder indenfor og stille et rum til rådighed, hvor eksperimenter og processer får plads.</p>
-            <p>X-felt har sin egen kunstneriske profil og kan du se dig selv og dit kunstneriske projekt i den profil, er du velkommen til at søge om et ophold på Akademiet.</p>
-            <a class="button" href="https://akademiet.dk/home/om-akademiet/x-felt/">Se kurserne</a>
-          </div>
-          <div class="xfelt-art">
-            <img class="xfelt-slide is-current" src="assets/x-felt-art.webp" alt="" width="770" height="426" loading="lazy">
-            <img class="xfelt-slide" src="assets/x-felt-slide-02.webp" alt="" width="770" height="426" loading="lazy">
-            <img class="xfelt-slide" src="assets/x-felt-slide-03.webp" alt="" width="771" height="426" loading="lazy">
-            <button class="playback-control xfelt-playback" type="button" aria-label="Sæt billedvisningen på pause" hidden>
-              <svg width="22" height="29" viewBox="0 0 74 98" fill="currentColor" aria-hidden="true" focusable="false">
-                <use class="playback-play-icon" href="#playback-play" />
-                <use class="playback-pause-icon" href="#playback-pause" />
-              </svg>
+      <!-- Menu dialog -->
+      <dialog class="menu" id="menu" aria-label="Menu">
+        <div class="menu-header wide">
+          <a class="site-logo" href="#top" aria-label="Akademiet, forside">
+            <img src="assets/menu-logo.svg" alt="" width="75" height="59">
+          </a>
+          <div class="header-actions">
+            <a class="button button--dark-red" href="https://akademiet.dk/home/frequently-asked-questions-faq/">Ansøg nu</a>
+            <button class="menu-toggle menu-close" type="button" autofocus>
+              <span>Luk</span>
             </button>
           </div>
-        </section>
-      </div>
+        </div>
+        <div class="menu-scroll">
+          <nav class="menu-navigation wide" aria-label="Hovedmenu">
+            <ul class="menu-links">
+              <li class="menu-courses">
+                <a href="#kurser">Kurser</a>
+                <ul class="menu-course-links">
+                  <li>
+                    <a href="https://akademiet.dk/kursusside-musik/">Musik+</a>
+                  </li>
+                  <li>
+                    <a href="https://akademiet.dk/kursus-side-scene-kunst/">Scenekunst</a>
+                  </li>
+                  <li>
+                    <a href="https://akademiet.dk/kursus-side-danse-teater/">Danseteater</a>
+                  </li>
+                  <li>
+                    <a href="https://akademiet.dk/home/elementor-1137/">Den erfarne skuespiller</a>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <a href="#om-akademiet">Om Akademiet</a>
+              </li>
+              <li>
+                <a href="#x-felt">X-felt</a>
+              </li>
+              <li>
+                <a href="https://akademiet.dk/home/frequently-asked-questions-faq/">Optagelse</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </dialog>
 
-      <div data-scroll-reveal>
-        <section class="teachers" id="underviserne" aria-labelledby="teachers-title">
-          <h2 id="teachers-title">UNDERVISERNE</h2>
-          <div class="teacher-grid">
-            <article class="teacher teacher--albert">
-              <div class="teacher-art" aria-hidden="true">
-                <img class="teacher-shape" src="assets/albert-shape.svg" alt="" loading="lazy">
-                <img class="teacher-photo" src="assets/albert-raft.webp" alt="" width="368" height="367" loading="lazy">
-              </div>
-              <div class="teacher-copy">
-                <h3>Albert Raft</h3>
-                <p class="teacher-role">Undervisningen på Musik+</p>
-                <p>Diplomuddannet saxofonisk fra Rytmisk Musikkonservatorium – Samt Multiinstrumentalist og komponist</p>
-                <p>Han spiller med bl.a. The liberty Balance, Tue West, Babulja, Emil de Wall + Elguitar og Saxofon.</p>
-              </div>
-            </article>
-            <article class="teacher teacher--lykke">
-              <div class="teacher-art" aria-hidden="true">
-                <img class="teacher-shape" src="assets/lykke-shape.svg" alt="" loading="lazy">
-                <img class="teacher-photo" src="assets/lykke-meyer.webp" alt="" width="364" height="378" loading="lazy">
-              </div>
-              <div class="teacher-copy">
-                <h3>Lykke Meyer</h3>
-                <p class="teacher-role">Undervisningen på Scenekunst</p>
-                <p>Uddannet i fysisk teater og underviser freelance på statens scenekunstskoler og hos Kaospiloterne.</p>
-                <p>Lykke arbejder som instruktør, iscenesætter og manuskriptforfatter. Samt er lærernes repræsentant i bestyrelsen.</p>
-              </div>
-            </article>
-            <article class="teacher teacher--poul">
-              <div class="teacher-art" aria-hidden="true">
-                <img class="teacher-shape" src="assets/poul-shape.svg" alt="" loading="lazy">
-                <img class="teacher-photo" src="assets/poul-helmer-laursen.webp" alt="" width="400" height="400" loading="lazy">
-              </div>
-              <div class="teacher-copy">
-                <h3>Poul Helmer Laursen</h3>
-                <p class="teacher-role">Undervisningen på Danseteater</p>
-                <p>Poul har siden 1995 tilrettelagt undervisningen på DT-danseteater sammen med sin makker Mads.</p>
-                <p>Poul er autodidakt danser og koreograf og underviser freelance i bevægelse, koreografi og improvisation på teaterskolerne i Århus og Odense.</p>
-              </div>
-            </article>
-            <article class="teacher teacher--mads">
-              <div class="teacher-art" aria-hidden="true">
-                <img class="teacher-shape" src="assets/mads-shape.svg" alt="" loading="lazy">
-                <img class="teacher-photo" src="assets/mads-hammer-larsen.webp" alt="" width="309" height="414" loading="lazy">
-              </div>
-              <div class="teacher-copy">
-                <h3>Mads Hammer Larsen</h3>
-                <p class="teacher-role">Undervisningen på Danseteater</p>
-                <p>Mads har siden 1995 tilrettelagt undervisningen på DT-danseteater sammen med sin makker Poul.</p>
-                <p>Mads er uddannet skuespiller ved Lee Strassberg Theatre Institute i London, har en BA i kommunikation og psykologi fra RUC.</p>
-              </div>
-            </article>
+      <main id="indhold" tabindex="-1">
+        <!-- Hero -->
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-media" aria-hidden="true">
+            <img class="hero-art" src="assets/hero-art.webp" alt="" width="1440" height="600" fetchpriority="high">
           </div>
-          <a class="button" href="https://akademiet.dk/home/om-akademiet/">Se personale</a>
-        </section>
-      </div>
-    </main>
-
-    <footer class="site-footer" id="kontakt">
-      <div class="footer-inner wide">
-        <section class="newsletter" aria-labelledby="newsletter-title">
-          <h2 id="newsletter-title">HOLD DIG OPDATERET</h2>
-          <p>I nyhedsbrevet får du inspiration fra Akademiets univers med nyt om aktuelle kurser, kommende events og spændende indblik i vores Legacy-kursisters projekter.</p>
-          <form class="newsletter-form" id="newsletter-form" method="post">
-            <div class="newsletter-field">
-              <label for="newsletter-email">E-mail*</label>
-              <div class="newsletter-input">
-                <input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="din@email.dk" required>
-              </div>
+          <button
+            class="playback-control hero-motion-control"
+            type="button"
+            aria-label="Sæt billedskift på pause"
+            hidden
+          >
+            <svg
+              width="74"
+              height="98"
+              viewBox="0 0 74 98"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use class="playback-play-icon" href="#playback-play" />
+              <use class="playback-pause-icon" href="#playback-pause" />
+            </svg>
+          </button>
+          <div class="hero-content content">
+            <h1 id="hero-title">Akademiet</h1>
+            <div class="hero-intro">
+              <p>Københavns daghøjskole for musik, dans og teater.<br>
+                Et ambitiøst kreativt fællesskab, der udvikler, udfordrer og inspirerer.</p>
+              <a class="button" href="#kurser">Se kurserne</a>
             </div>
-            <button class="button button--dark" type="submit">Tilmeld</button>
-            <p class="newsletter-status" id="newsletter-status" role="status"></p>
-          </form>
+          </div>
         </section>
 
-        <div class="footer-details">
-          <section class="footer-contact" aria-labelledby="contact-title">
-            <h2 id="contact-title">Kontakt</h2>
-            <address>
-              <a href="tel:+4524229102">Tlf: +45 24 22 91 02</a>
-              <a href="mailto:info@akademiet.dk">Mail: info@akademiet.dk</a>
-              <span>Stefansgade 9<br>2200 København<br>Denmark</span>
-            </address>
-            <div class="social-links">
-              <a class="footer-icon-link footer-facebook" href="https://www.facebook.com/AkademietKBH" aria-label="Akademiet på Facebook"></a>
-              <a class="footer-icon-link footer-instagram" href="https://www.instagram.com/akademiet_kbh/" aria-label="Akademiet på Instagram"></a>
+        <!-- The outer div detects scrolling while the section inside animates. -->
+        <!-- Course posters -->
+        <div data-scroll-reveal>
+          <section class="courses wide" id="kurser" aria-label="Kurser">
+            <ul class="course-grid">
+              <li>
+                <a href="https://akademiet.dk/kursus-side-scene-kunst/">
+                  <img src="assets/scenekunst.webp" alt="Scenekunst" width="334" height="410">
+                </a>
+              </li>
+              <li>
+                <a href="https://akademiet.dk/kursusside-musik/">
+                  <img src="assets/musik.webp" alt="Musik+" width="334" height="410">
+                </a>
+              </li>
+              <li>
+                <a href="https://akademiet.dk/kursus-side-danse-teater/">
+                  <img src="assets/danseteater.webp" alt="Danseteater" width="334" height="410">
+                </a>
+              </li>
+            </ul>
+            <a class="button" href="https://akademiet.dk/home/elementor-1137/">Se kurserne</a>
+          </section>
+        </div>
+
+        <!-- About Akademiet -->
+        <div data-scroll-reveal>
+          <section class="about wide" id="om-akademiet" aria-labelledby="about-title">
+            <div class="about-copy">
+              <h2 id="about-title">Om AKADEMIET</h2>
+              <p>
+                Akademiet er en daghøjskole for dig, hvis interesser roterer om kunstarter som
+                danseteater, scenekunst eller musik. Måske drømmer du om at kunne arbejde professionelt
+                med din kunst? Måske har du allerede i flere år været ude og snuse til miljøet, men du
+                mangler en faglig ballast, der kan gøre dig klar til at træffe mere sikre valg?
+              </p>
+            </div>
+            <div class="about-collage">
+              <img class="about-red" src="assets/about-red.webp" alt="" width="683" height="332" loading="lazy">
+              <img class="about-gray" src="assets/about-gray.webp" alt="" width="683" height="332" loading="lazy">
+              <a class="button" href="https://akademiet.dk/home/om-akademiet/" aria-label="Læs mere om Akademiet">Læs mere</a>
             </div>
           </section>
+        </div>
 
-          <div class="footer-info">
-            <div class="footer-policies">
-              <a href="https://akademiet.dk/wp-content/uploads/2023/03/Persondatapolitik-Akademiet-Hjemmeside.docx">Persondatapolitik</a>
-              <a href="https://akademiet.dk/wp-content/uploads/2023/03/Politik-for-kraenkende-handlinger.docx">Procedure ved<br>krænkende handlinger</a>
+        <!-- X-felt -->
+        <div data-scroll-reveal>
+          <section class="xfelt" id="x-felt" aria-labelledby="xfelt-title">
+            <div class="xfelt-copy">
+              <h2 id="xfelt-title">OM X-felt</h2>
+              <p>
+                X-felt er Akademiets scenerum som indgår som en aktiv del af Akademiets samlede arbejdsrum
+                for de kunstarter, der er repræsenteret på skolen.
+              </p>
+              <p>
+                Akademiet ønsker at understøtte og nære de kunstarter, som skolen arbejder indenfor og
+                stille et rum til rådighed, hvor eksperimenter og processer får plads.
+              </p>
+              <p>
+                X-felt har sin egen kunstneriske profil og kan du se dig selv og dit kunstneriske projekt
+                i den profil, er du velkommen til at søge om et ophold på Akademiet.
+              </p>
+              <a class="button" href="https://akademiet.dk/home/om-akademiet/x-felt/">Se kurserne</a>
             </div>
-            <div class="footer-municipality">
-              <p>Københavns Kommune støtter og samarbejder med daghøjskolerne for derigennem at kunne stille målrettede tilbud til rådighed til borgere, der har brug for afklaring som et skridt på vejen mod mere formel uddannelse eller tilbage til arbejdsmarkedet.</p>
-              <a href="https://www.kk.dk/borger/uddannelse/daghoejskoler" aria-label="Læs mere om Københavns Kommunes daghøjskoler">Læs mere her</a>
+            <div class="xfelt-art">
+              <img
+                class="xfelt-slide is-current"
+                src="assets/x-felt-art.webp"
+                alt=""
+                width="770"
+                height="426"
+                loading="lazy"
+              >
+              <img
+                class="xfelt-slide"
+                src="assets/x-felt-slide-02.webp"
+                alt=""
+                width="770"
+                height="426"
+                loading="lazy"
+              >
+              <img
+                class="xfelt-slide"
+                src="assets/x-felt-slide-03.webp"
+                alt=""
+                width="771"
+                height="426"
+                loading="lazy"
+              >
+              <button
+                class="playback-control xfelt-playback"
+                type="button"
+                aria-label="Sæt billedvisningen på pause"
+                hidden
+              >
+                <svg
+                  width="22"
+                  height="29"
+                  viewBox="0 0 74 98"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use class="playback-play-icon" href="#playback-play" />
+                  <use class="playback-pause-icon" href="#playback-pause" />
+                </svg>
+              </button>
             </div>
-          </div>
+          </section>
+        </div>
 
-          <div class="footer-logos">
-            <a class="footer-icon-link municipality-logo" href="https://www.kk.dk/borger/uddannelse/daghoejskoler" aria-label="Københavns Kommune"></a>
-            <div class="footer-brand">
-              <img src="assets/footer-akademiet-logo.svg" width="97" height="76" alt="" loading="lazy">
-              <span>Akademiet</span>
+        <!-- Teachers -->
+        <div data-scroll-reveal>
+          <section class="teachers" id="underviserne" aria-labelledby="teachers-title">
+            <h2 id="teachers-title">UNDERVISERNE</h2>
+            <div class="teacher-grid">
+              <article class="teacher teacher--albert">
+                <div class="teacher-art" aria-hidden="true">
+                  <img class="teacher-shape" src="assets/albert-shape.svg" alt="" loading="lazy">
+                  <img
+                    class="teacher-photo"
+                    src="assets/albert-raft.webp"
+                    alt=""
+                    width="368"
+                    height="367"
+                    loading="lazy"
+                  >
+                </div>
+                <div class="teacher-copy">
+                  <h3>Albert Raft</h3>
+                  <p class="teacher-role">Undervisningen på Musik+</p>
+                  <p>
+                    Diplomuddannet saxofonisk fra Rytmisk Musikkonservatorium – Samt Multiinstrumentalist
+                    og komponist
+                  </p>
+                  <p>
+                    Han spiller med bl.a. The liberty Balance, Tue West, Babulja, Emil de Wall + Elguitar
+                    og Saxofon.
+                  </p>
+                </div>
+              </article>
+              <article class="teacher teacher--lykke">
+                <div class="teacher-art" aria-hidden="true">
+                  <img class="teacher-shape" src="assets/lykke-shape.svg" alt="" loading="lazy">
+                  <img
+                    class="teacher-photo"
+                    src="assets/lykke-meyer.webp"
+                    alt=""
+                    width="364"
+                    height="378"
+                    loading="lazy"
+                  >
+                </div>
+                <div class="teacher-copy">
+                  <h3>Lykke Meyer</h3>
+                  <p class="teacher-role">Undervisningen på Scenekunst</p>
+                  <p>
+                    Uddannet i fysisk teater og underviser freelance på statens scenekunstskoler og hos
+                    Kaospiloterne.
+                  </p>
+                  <p>
+                    Lykke arbejder som instruktør, iscenesætter og manuskriptforfatter. Samt er lærernes
+                    repræsentant i bestyrelsen.
+                  </p>
+                </div>
+              </article>
+              <article class="teacher teacher--poul">
+                <div class="teacher-art" aria-hidden="true">
+                  <img class="teacher-shape" src="assets/poul-shape.svg" alt="" loading="lazy">
+                  <img
+                    class="teacher-photo"
+                    src="assets/poul-helmer-laursen.webp"
+                    alt=""
+                    width="400"
+                    height="400"
+                    loading="lazy"
+                  >
+                </div>
+                <div class="teacher-copy">
+                  <h3>Poul Helmer Laursen</h3>
+                  <p class="teacher-role">Undervisningen på Danseteater</p>
+                  <p>
+                    Poul har siden 1995 tilrettelagt undervisningen på DT-danseteater sammen med sin
+                    makker Mads.
+                  </p>
+                  <p>
+                    Poul er autodidakt danser og koreograf og underviser freelance i bevægelse, koreografi
+                    og improvisation på teaterskolerne i Århus og Odense.
+                  </p>
+                </div>
+              </article>
+              <article class="teacher teacher--mads">
+                <div class="teacher-art" aria-hidden="true">
+                  <img class="teacher-shape" src="assets/mads-shape.svg" alt="" loading="lazy">
+                  <img
+                    class="teacher-photo"
+                    src="assets/mads-hammer-larsen.webp"
+                    alt=""
+                    width="309"
+                    height="414"
+                    loading="lazy"
+                  >
+                </div>
+                <div class="teacher-copy">
+                  <h3>Mads Hammer Larsen</h3>
+                  <p class="teacher-role">Undervisningen på Danseteater</p>
+                  <p>
+                    Mads har siden 1995 tilrettelagt undervisningen på DT-danseteater sammen med sin
+                    makker Poul.
+                  </p>
+                  <p>
+                    Mads er uddannet skuespiller ved Lee Strassberg Theatre Institute i London, har en BA
+                    i kommunikation og psykologi fra RUC.
+                  </p>
+                </div>
+              </article>
+            </div>
+            <a class="button" href="https://akademiet.dk/home/om-akademiet/">Se personale</a>
+          </section>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="site-footer" id="kontakt">
+        <div class="footer-inner wide">
+          <!-- Newsletter signup -->
+          <section class="newsletter" aria-labelledby="newsletter-title">
+            <h2 id="newsletter-title">HOLD DIG OPDATERET</h2>
+            <p>
+              I nyhedsbrevet får du inspiration fra Akademiets univers med nyt om aktuelle kurser,
+              kommende events og spændende indblik i vores Legacy-kursisters projekter.
+            </p>
+            <form class="newsletter-form" id="newsletter-form" method="post">
+              <div class="newsletter-field">
+                <label for="newsletter-email">E-mail*</label>
+                <div class="newsletter-input">
+                  <input
+                    id="newsletter-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="din@email.dk"
+                    required
+                  >
+                </div>
+              </div>
+              <button class="button button--dark" type="submit">Tilmeld</button>
+              <p class="newsletter-status" id="newsletter-status" role="status"></p>
+            </form>
+          </section>
+
+          <!-- Contact details, policies, and logos -->
+          <div class="footer-details">
+            <section class="footer-contact" aria-labelledby="contact-title">
+              <h2 id="contact-title">Kontakt</h2>
+              <address>
+                <a href="tel:+4524229102">Tlf: +45 24 22 91 02</a>
+                <a href="mailto:info@akademiet.dk">Mail: info@akademiet.dk</a>
+                <span>Stefansgade 9<br>2200 København<br>Denmark</span>
+              </address>
+              <div class="social-links">
+                <a
+                  class="footer-icon-link footer-facebook"
+                  href="https://www.facebook.com/AkademietKBH"
+                  aria-label="Akademiet på Facebook"
+                ></a>
+                <a
+                  class="footer-icon-link footer-instagram"
+                  href="https://www.instagram.com/akademiet_kbh/"
+                  aria-label="Akademiet på Instagram"
+                ></a>
+              </div>
+            </section>
+
+            <div class="footer-info">
+              <div class="footer-policies">
+                <a href="https://akademiet.dk/wp-content/uploads/2023/03/Persondatapolitik-Akademiet-Hjemmeside.docx">Persondatapolitik</a>
+                <a href="https://akademiet.dk/wp-content/uploads/2023/03/Politik-for-kraenkende-handlinger.docx">Procedure ved<br>krænkende handlinger</a>
+              </div>
+              <div class="footer-municipality">
+                <p>
+                  Københavns Kommune støtter og samarbejder med daghøjskolerne for derigennem at kunne
+                  stille målrettede tilbud til rådighed til borgere, der har brug for afklaring som et
+                  skridt på vejen mod mere formel uddannelse eller tilbage til arbejdsmarkedet.
+                </p>
+                <a href="https://www.kk.dk/borger/uddannelse/daghoejskoler" aria-label="Læs mere om Københavns Kommunes daghøjskoler">Læs mere her</a>
+              </div>
+            </div>
+
+            <div class="footer-logos">
+              <a
+                class="footer-icon-link municipality-logo"
+                href="https://www.kk.dk/borger/uddannelse/daghoejskoler"
+                aria-label="Københavns Kommune"
+              ></a>
+              <div class="footer-brand">
+                <img src="assets/footer-akademiet-logo.svg" width="97" height="76" alt="" loading="lazy">
+                <span>Akademiet</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
     </template>
   </body>
 </html>
