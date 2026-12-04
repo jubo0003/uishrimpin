@@ -1000,10 +1000,12 @@ html:has(.menu[open]) {
     --hero-art-height: clamp(320px, 92vw, 426px);
   }
   .hero-content {
-    padding-top: clamp(270px, 78vw, 360px);
+    padding-top: var(--hero-art-height);
   }
   .hero-content h1 {
     font-size: min(12.5vw, 85px);
+    /* Pull the title across the bottom of the image, as on desktop. */
+    margin-top: -0.65em;
   }
   .hero-intro {
     align-items: flex-start;
